@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Employee CRUD UI</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f2f2;
+}
+.container {
+    width: 450px;
+    margin: 30px auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 6px;
+    box-shadow: 0 0 8px #aaa;
+}
+h2 {
+    text-align: center;
+}
+input {
+    width: 100%;
+    padding: 8px;
+    margin: 6px 0;
+}
+button {
+    width: 100%;
+    padding: 8px;
+    margin-top: 6px;
+    background: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+button:hover {
+    background: #0056b3;
+}
+table {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+}
+th, td {
+    border: 1px solid #aaa;
+    padding: 6px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Employee CRUD</h2>
+
+    <input type="number" id="eid" placeholder="Employee ID">
+    <input type="text" id="ename" placeholder="Employee Name">
+    <input type="email" id="email" placeholder="Employee Email">
+    <input type="number" id="phone" placeholder="Phone Number">
+    <input type="number" id="salary" placeholder="Salary">
+
+    <button onclick="saveEmployee()">Save Employee</button>
+    <button onclick="updateEmployee()">Update Employee</button>
+    <button onclick="deleteEmployee()">Delete Employee</button>
+    <button onclick="getAllEmployees()">Fetch All Employees</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Salary</th>
+            </tr>
+        </thead>
+        <tbody id="empTable"></tbody>
+    </table>
+</div>
+
+<script>
+const baseUrl = "http://localhost:3036/api/employee";
+
+function saveEmployee() {
+    fetch(baseUrl + "/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(getFormData())
+    })
+    .then(res => res.json())
+    .then(() => {
+        alert("Employee Saved Successfully");
+        getAllEmployees();
+    })
+    .catch(err => alert("Error: " + err));
+}
+
+function getAllEmployees() {
+    fetch(baseUrl + "/getall")
+    .then(res => res.json())
+    .then(data => {
+        const table = document.getElementById("empTable");
+        table.innerHTML = "";
+
+        data.forEach(e => {
+            table.innerHTML += `
+                <tr>
+                    <td>${e.EId}</td>
+                    <td>${e.EName}</td>
+                    <td>${e.EEmail}</td>
+                    <td>${e.EPhoneNo}</td>
+                    <td>${e.ESalary}</td>
+                </tr>`;
+        });
+    })
+    .catch(err => alert(err));
+}
+
+function updateEmployee() {
+    const id = document.getElementById("eid").value;
+    if (!id) {
+        alert("Enter Employee ID to update");
+        return;
+    }
+
+    fetch(baseUrl + "/update/" + id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(getFormData())
+    })
+    .then(res => res.json())
+    .then(() => {
+        alert("Employee Updated Successfully");
+        getAllEmployees();
+    })
+    .catch(err => alert("Error: " + err));
+}
+
+function deleteEmployee() {
+    const id = document.getElementById("eid").value;
+    if (!id) {
+        alert("Enter Employee ID to delete");
+        return;
+    }
+
+    fetch(baseUrl + "/delete/" + id, {
+        method: "DELETE"
+    })
+    .then(res => res.text())
+    .then(msg => {
+        alert(msg);
+        getAllEmployees();
+    })
+    .catch(err => alert("Error: " + err));
+}
+function getFormData() {
+    return {
+        EId: document.getElementById("eid").value,
+        EName: document.getElementById("ename").value,
+        EEmail: document.getElementById("email").value,
+        EPhoneNo: document.getElementById("phone").value,
+        ESalary: document.getElementById("salary").value
+    };
+}
+
+</script>
+
+</body>
+</html>
